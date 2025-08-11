@@ -49,7 +49,7 @@ import BillPreview from "./Pages/Bills/BillPreview";
 import Auction from "./Components/Offerings/Auction/Auction";
 
 
-export const URL = import.meta.env.VITE_BACKEND_API_URL;
+export const URL = import.meta.env.VITE_BACKEND_API_URL; 
 
 function App() {
   return (
