@@ -8,67 +8,26 @@ import Spinners from "../../Components/Spinners";
 import { useForm } from "react-hook-form";
 import Modal from "../../Components/Expense/ExpenseFormModal";
 import { FailedMessage, SuccessMessage } from "../../Components/ToastMessage";
+import { GiCoins } from "react-icons/gi";
+import { FaCoins } from "react-icons/fa";
+import { FaSackDollar } from "react-icons/fa6";
 
-export default function OfferType() {
-    console.log(URL);
-    
-  const [category, setCategory] = useState([]);
+export default function BagOfferType() {
+  const [categories, setCategories] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [serverError, setServerError] = useState("");
   const [Response, setResponse] = useState({ status: null, message: "" });
   const token = window.localStorage.getItem("token");
   const navigate = useNavigate();
-
-  // Function to get today's date in YYYY-MM-DD format
-  const getCurrentDate = () => new Date().toISOString().split("T")[0];
-
-  // Function to get today's day name
-  const getCurrentDay = (dateString) => {
-    return new Intl.DateTimeFormat("en-US", { weekday: "long" }).format(
-      new Date(dateString)
-    );
-  };
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-    setValue,
-    watch,
-    trigger,
-  } = useForm({
-    defaultValues: {
-      date: getCurrentDate(),
-      day: getCurrentDay(getCurrentDate()),
-    },
-  });
+  } = useForm();
 
-  // Watch the "date" field
-  const selectedDate = watch("date");
-
-  useEffect(() => {
-    if (selectedDate) {
-      setValue("day", getCurrentDay(selectedDate));
-      trigger("day"); // Revalidate field
-    }
-  }, [selectedDate, setValue, trigger]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const categoryData = await fetchCategories();
-        setCategory(categoryData);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchData();
-  }, []);
-
+  // Fetch categories
   const fetchCategories = async () => {
     try {
       const response = await axios.get(`${URL}/bagOfferings/categories`, {
@@ -79,6 +38,18 @@ export default function OfferType() {
       handleServerError(error);
     }
   };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const data = await fetchCategories();
+        setCategories(data);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
 
   const handleServerError = (error) => {
     if (error.response?.status === 401) {
@@ -93,31 +64,36 @@ export default function OfferType() {
     }
   };
 
-  const onSubmit = async (data) => {
-    console.log("Form Data:", data);
-    try {
-      const res = await axios.post(`${URL}/bagOfferings/add`, data, {
+  // Create category
+const onSubmit = async (data) => {
+  try {
+    await axios.post(
+      `${URL}/bagOfferings/categories`,
+      { category: data.category },   // <-- FIXED
+      {
         headers: { Authorization: token },
-      });
-      console.log("Response:", res);
-      reset();
-      setIsModalOpen(false);
-      setCategory(await fetchCategories());
-    } catch (error) {
-      console.error("Error:", error);
-      handleServerError(error);
-      setServerError(error?.response?.data?.message || "Something went wrong");
-    }
-  };
+      }
+    );
+
+    setCategories(await fetchCategories()); // refresh list
+    setResponse({ status: "Success", message: "Category created successfully!" });
+
+    reset(); // clear only input
+    // keep modal open until user discards
+  } catch (error) {
+    handleServerError(error);
+    setResponse({
+      status: "Failed",
+      message: error?.response?.data?.message || "Failed to create category",
+    });
+  }
+};
+
 
   const handleCloseModal = () => {
+    reset();
     setIsModalOpen(false);
-    reset();
-  };
-
-  const handleOpenModal = () => {
-    setIsModalOpen(true);
-    reset();
+    setResponse({ status: null, message: "" });
   };
 
   if (loading) {
@@ -131,105 +107,74 @@ export default function OfferType() {
   return (
     <div className="p-4">
       <div className="flex flex-wrap justify-start gap-10">
-        {category?.map((type) => (
+        {categories?.map((cat) => (
           <div
-            key={type}
-            onClick={() => navigate(`/admin/offerings/BagOffer/list/${type}`)}
-            className="bg-white cursor-pointer flex flex-col items-center justify-center space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] h-[100px] shadow-md rounded-lg"
+            key={cat.category}
+            onClick={() => navigate(`/admin/offerings/BagOffer/list/${cat.category}`)}
+            className="bg-white cursor-pointer flex flex-col items-center justify-center 
+                       space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] 
+                       h-[100px] shadow-md rounded-lg"
           >
-            <img src={MoneyIcon} className="w-[30px] h-[30px]" alt={type} />
+            {/* <img src={MoneyIcon} className="w-[30px] h-[30px]" alt={cat.name} /> */}
+            <FaSackDollar className="w-[25px] h-[25px] text-lavender--600"/>
             <span className="text-xl text-lavender--600 font-bold capitalize">
-              {type}
+              {cat.category}
             </span>
+
           </div>
         ))}
 
         <div
-          onClick={handleOpenModal}
-          className="bg-white cursor-pointer flex flex-col items-center justify-center space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] h-[100px] rounded-lg border-2 border-dashed border-lavender--600"
+          onClick={() => setIsModalOpen(true)}
+          className="bg-white cursor-pointer flex flex-col items-center justify-center 
+                     space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] 
+                     h-[100px] rounded-lg border-2 border-dashed border-lavender--600"
         >
           <img src={AddIcon} className="w-[30px] h-[30px]" alt="New Offerings" />
-          <span className="text-md text-lavender--600" style={{ color: "lavender--600" }}>
-            New Offerings
+          <span className="text-md text-lavender--600">
+            New Category
           </span>
         </div>
       </div>
 
       {/* Modal Form */}
-      <Modal isOpen={isModalOpen} onClose={handleCloseModal} title="New Offering">
+      <Modal isOpen={isModalOpen} onClose={handleCloseModal} title="New Category">
         <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-lg font-medium text-gray-700">New Category</label>
-              <input
-                type="text"
-                placeholder="Enter new category"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("category", { required: "Category name is required" })}
-              />
-              {errors.category && <p className="text-red-500 text-sm">{errors.category.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-lg font-medium text-gray-700">Date</label>
-              <input
-                type="date"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("date", { required: "Date is required" })}
-              />
-              {errors.date && <p className="text-red-500 text-sm">{errors.date.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-lg font-medium text-gray-700">Amount</label>
-              <input
-                type="text"
-                placeholder="Rs"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("amount", {
-                  required: "Amount is required",
-                  pattern: { value: /^\d+(\.\d{1,2})?$/, message: "Invalid amount format" },
-                })}
-              />
-              {errors.amount && <p className="text-red-500 text-sm">{errors.amount.message}</p>}
-            </div>
-
-            <div>
-              <label className="block text-lg font-medium text-gray-700">Day</label>
-              <input
-                type="text"
-                readOnly
-                value={watch("day")}
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm bg-gray-100 sm:text-sm"
-                {...register("day")}
-              />
-            </div> 
-          </div>
-          <div className="mt-4">
-            <label
-              htmlFor="description"
-              className="block text-lg font-medium text-gray-700"
-            >
-              Description
-            </label>
+          <div className="mb-4">
+            <label className="block text-lg font-medium text-gray-700">Category Name</label>
             <input
-              id="description"
               type="text"
-              placeholder="Enter Description"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-              {...register("description")}
+              placeholder="Enter category name"
+              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm 
+                         focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
+              {...register("category", { required: "Category name is required" })}
             />
+            {errors.category && (
+              <p className="text-red-500 text-sm">{errors.category.message}</p>
+            )}
           </div>
-          <div className="mt-4 flex gap-3 justify-end">
-            <button type="button" className="text-red-500" onClick={handleCloseModal}>
+
+          <div className="flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={handleCloseModal}
+              className="text-red-500"
+            >
               Discard
             </button>
-            <button type="submit" className="bg-lavender--600 text-white px-4 py-2 rounded-md">
+            <button
+              type="submit"
+              className="bg-lavender--600 text-white px-4 py-2 rounded-md"
+            >
               Save
             </button>
           </div>
         </form>
       </Modal>
+
+      {/* Response Messages */}
+      {Response.status === "Success" && <SuccessMessage Message={Response.message} />}
+      {Response.status === "Failed" && <FailedMessage Message={Response.message} />}
     </div>
   );
 }

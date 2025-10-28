@@ -193,7 +193,7 @@ function List() {
           <div>No data found</div>
         )}
 
-        <div className="flex items-center justify-center mt-4 space-x-2">
+        <div className="relative flex flex-wrap items-center justify-center mt-4 space-x-3 select-none ">
           <button
             onClick={() => handlePageChange(CurrentPage - 1)}
             disabled={CurrentPage === 1}
@@ -217,7 +217,7 @@ function List() {
           >
             Next
           </button>
-          <div className="absolute flex px-3 space-x-2 rounded right-5 ">
+          <div className="absolute flex px-5 space-x-2 rounded right-1 ">
             <span className="px-4 py-2 text-center text-gray-700 bg-gray-100 rounded">
               Total Page: <span>{TotalPages}</span>
             </span>

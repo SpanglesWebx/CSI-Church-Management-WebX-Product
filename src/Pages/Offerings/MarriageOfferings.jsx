@@ -536,7 +536,7 @@ const handleDownloadExcel = async () => {
         </div> */}
       </div>
 
-      <div className="h-full p-5 mx-1 mt-3 bg-white shadow-md rounded-xl ">
+      <div className="h-full p-2 mx-1 mt-3 bg-white  rounded-l ">
         <div className="flex flex-col items-center justify-between lg:flex-row">
           <div className="flex flex-wrap items-center p-4 space-x-3 space-y-3 lg:space-y-0 lg:space-x-3">
             <div className="flex flex-col items-start w-full px-1 space-y-2 border rounded-lg lg:flex-row lg:items-center lg:space-y-0 lg:w-auto">

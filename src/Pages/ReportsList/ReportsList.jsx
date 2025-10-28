@@ -11,6 +11,7 @@ const Sidebar = ({ active, setActive } ) => {
     'Communion',
     'Inactive',
     'Rejoining',
+    'Auction Report',
     "Reminders"
   ];
 

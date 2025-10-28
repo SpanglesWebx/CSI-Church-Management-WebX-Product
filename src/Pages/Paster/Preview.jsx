@@ -110,124 +110,122 @@ function Preview() {
                     className="w-28"
                   />
                 </div>
-                <div className="flex flex-col pt-5 ps-5 ">
-                  <table className="w-full max-w-4xl text-xs text-left text-gray-500 dark:text-gray-400">
-                    <tbody>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Family ID
-                        </td>
-                        <td className="px-4 py-3 text-base">{Data.familyId}</td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Member ID
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.member_id}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Mobile Number
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.mobile_number}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Member Name
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.member_name}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Member Tamil Name
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.member_tamil_name}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Gender
-                        </td>
-                        <td className="px-4 py-3 text-base">{Data.gender}</td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Date of Birth
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {moment(Data.date_of_birth).format("YYYY-MM-DD")}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Email
-                        </td>
-                        <td className="px-4 py-3 text-base">{Data.email}</td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Occupation
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.occupation}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Community
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.community}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Nationality
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {Data.nationality}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Permanent Address
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {/* {Data.permanent_address} */}
-                          {Data &&
-                            Data.permanent_address &&
-                            Object.values(Data.permanent_address).join(", ")}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Present Address
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {/* {Data.present_address} */}
-                          {Data &&
-                            Data.present_address &&
-                            Object.values(Data.present_address).join(", ")}
-                        </td>
-                      </tr>
-                      <tr className="dark:bg-gray-800">
-                        <td className="px-4 py-3 text-lg font-semibold text-gray-700">
-                          Joined Date
-                        </td>
-                        <td className="px-4 py-3 text-base">
-                          {moment(Data.joined_date).format("YYYY-MM-DD")}
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                  {/* <div className="flex flex-col pt-5 ps-5 w-full max-w-4xl space-y-4">
+                    {[
+                      { label: "Family ID", value: Data.familyId },
+                      { label: "Member ID", value: Data.member_id },
+                      { label: "Pastor Role", value: Data.pastor_role },   // 👈 new field
+                      { label: "Pastor Name", value: Data.member_name },
+                      { label: "Pastor Tamil Name", value: Data.member_tamil_name },
+                      { label: "Mobile Number", value: Data.mobile_number },
+                      { label: "Gender", value: Data.gender},
+                      
+                      { label: "Date of Birth", value: moment(Data.date_of_birth).format("DD-MM-YYYY") },
+                      { label: "Age", value: Data.age },  // 👈 calculated field
+                      { label: "Aadhar Number", value: Data.aadhar_number},
+                      { label: "Joined Date", value: moment(Data.joined_date).format("DD-MM-YYYY")},
+                      { label: "Marriage Date", value: moment(Data.marriage_date).format("DD-MM-YYYY")},
+                      { label: "Email", value: Data.email },
+                      {
+                        label: "Permanent Address",
+                        value:
+                          Data.permanent_address
+                      },
+                      {
+                        label: "Present Address",
+                        value:
+                          Data.present_address
+                      },
+                      ...(Data.status === "Inactive"
+                        ? [
+                          { label: "Reason for Inactive", value: Data.reason_for_inactive },
+                          { label: "Description", value: Data.description },
+                          { label: "Left Date", value: Data.left_date },
+                        ]
+                        : []),
+                      { label: "Status", value: Data.status },
+                    ].map((item, index) => (
+                      <div
+                        key={index}
+                        className="grid grid-cols-12 gap-2 py-2 "
+                      >
+                        {/* Label col-sm-3 
+                        <div className="col-span-12 sm:col-span-4 text-lg font-semibold text-gray-700 dark:text-white">
+                          {item.label}
+                        </div>
+                        {/* Value col-sm-9 
+                        <div className="col-span-12 sm:col-span-8 text-base text-gray-800 dark:text-gray-300">
+                          {item.value || "--"}
+                        </div>
+                      </div>
+                    ))}
+                  </div> */}
+                  <div className="flex flex-col pt-5 ps-5 w-full max-w-4xl space-y-4">
+                    {(Data.relationship_with_family_head === "head"
+                      ? [
+                        { label: "Family ID", value: Data.familyId },
+                        { label: "Member ID", value: Data.member_id },
+                        { label: "Pastor Role", value: Data.pastor_role },
+                        { label: "Pastor Name", value: Data.member_name },
+                        { label: "Pastor Tamil Name", value: Data.member_tamil_name },
+                        { label: "Mobile Number", value: Data.mobile_number },
+                        { label: "Gender", value: Data.gender },
+                        { label: "Date of Birth", value: moment(Data.date_of_birth).format("DD-MM-YYYY") },
+                        { label: "Age", value: Data.age },
+                        { label: "Aadhar Number", value: Data.aadhar_number },
+                        { label: "Joined Date", value: moment(Data.joined_date).format("DD-MM-YYYY") },
+                        { label: "Marriage Date", value: moment(Data.marriage_date).format("DD-MM-YYYY") },
+                        { label: "Email", value: Data.email },
+                        { label: "Permanent Address", value: Data.permanent_address },
+                        { label: "Present Address", value: Data.present_address },
+                        ...(Data.status === "Inactive"
+                          ? [
+                            { label: "Reason for Inactive", value: Data.reason_for_inactive },
+                            { label: "Description", value: Data.description },
+                            { label: "Left Date", value: moment(Data.left_date).format("DD-MM-YYYY") },
+                          ]
+                          : []),
+                        { label: "Status", value: Data.status },
+                      ]
+                      : [
+                        { label: "Family ID", value: Data.familyId },
+                        { label: "Member ID", value: Data.member_id },
+                        { label: "Relationship with Head", value: Data.relationship_with_family_head },
+                        { label: "Member Name", value: Data.member_name },
+                        { label: "Member Tamil Name", value: Data.member_tamil_name },
+                        { label: "Mobile Number", value: Data.mobile_number },
+                        { label: "Gender", value: Data.gender },
+                        { label: "Date of Birth", value: moment(Data.date_of_birth).format("DD-MM-YYYY") },
+                        { label: "Age", value: Data.age },
+                        { label: "Aadhar Number", value: Data.aadhar_number },
+                        { label: "Joined Date", value: moment(Data.joined_date).format("DD-MM-YYYY") },
+                        { label: "Marriage Date", value: moment(Data.marriage_date).format("DD-MM-YYYY") },
+                        { label: "Email", value: Data.email },
+                        { label: "Permanent Address", value: Data.permanent_address },
+                        { label: "Present Address", value: Data.present_address },
+                        
+                        ...(Data.status === "Inactive"
+                          ? [
+                            { label: "Reason for Inactive", value: Data.reason_for_inactive },
+                            { label: "Description", value: Data.description },
+                            { label: "Left Date", value: moment(Data.left_date).format("DD-MM-YYYY") },
+                          ]
+                          : []),
+                        { label: "Status", value: Data.status },
+                      ]
+                    ).map((item, index) => (
+                      <div key={index} className="grid grid-cols-12 gap-2 py-2">
+                        <div className="col-span-12 sm:col-span-4 text-lg font-semibold text-gray-700 dark:text-white">
+                          {item.label}
+                        </div>
+                        <div className="col-span-12 sm:col-span-8 text-base text-gray-800 dark:text-gray-300">
+                          {item.value || "--"}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+
               </div>
             </div>
           </div>

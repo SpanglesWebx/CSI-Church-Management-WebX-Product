@@ -21,7 +21,7 @@ import ExcelJS from "exceljs";
 import { saveAs } from "file-saver";
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
-
+import debounce from "lodash.debounce";
 
 export default function OfferingList() {
   const [showTamilOnly, setShowTamilOnly] = useState(false);
@@ -42,6 +42,11 @@ export default function OfferingList() {
   const [totalAmount, setTotalAmount] = useState(null);
   const token = window.localStorage.getItem("token");
   const [dateRange, setDateRange] = useState({ from: "", to: "" });
+  const [memberIdSearch, setMemberIdSearch] = useState("");
+  const [memberNameSearch, setMemberNameSearch] = useState("");
+  const [memberDropdownById, setMemberDropdownById] = useState([]);
+  const [memberDropdownByName, setMemberDropdownByName] = useState([]);
+  const [memberVerified, setMemberVerified] = useState(false);
   console.log(category);
 
   const abortControllerRef = useRef(null);
@@ -212,21 +217,40 @@ export default function OfferingList() {
     setValue("date", today);
   }, [setValue]);
 
-  const handleOpenModal = () => {
-    setMemberError("");
-    setCheckingMember(false);
-    setMemberDetails(null);
-    setIsModalOpen(true);
-    reset();
-  };
+const handleOpenModal = () => {
+  setMemberError("");
+  setCheckingMember(false);
+  setMemberDetails(null);
 
-  const handleCloseModal = () => {
-    setMemberError("");
-    setCheckingMember(false);
-    setMemberDetails(null);
-    setIsModalOpen(false);
-    reset();
-  };
+  // Reset search fields and verification
+  setMemberIdSearch("");
+  setMemberNameSearch("");
+  setMemberDropdownById([]);
+  setMemberDropdownByName([]);
+  setMemberVerified(false);
+
+  reset({ date: getCurrentDate() });
+  setIsModalOpen(true);
+};
+
+
+const handleCloseModal = () => {
+  setMemberError("");
+  setCheckingMember(false);
+  setMemberDetails(null);
+
+  // Reset search fields and verification
+  setMemberIdSearch("");
+  setMemberNameSearch("");
+  setMemberDropdownById([]);
+  setMemberDropdownByName([]);
+  setMemberVerified(false);
+
+  // Reset form fields
+  reset();
+  setIsModalOpen(false);
+};
+
 
 
 
@@ -250,175 +274,89 @@ export default function OfferingList() {
   };
 
   const today = new Date().toISOString().split("T")[0];
-  const onSubmit = async (formData) => {
-    formData.category = category;
+  // const onSubmit = async (formData) => {
+  //   formData.category = category;
 
-    try {
-      const res = await axios.post(`${URL}/offerings/add`, formData, {
-        headers: {
-          Authorization: token,
-        },
-      });
-      console.log(res);
-      reset();
-      setIsModalOpen(false);
-      const offeringData = await fetchOfferings(
-        CurrentPage,
-        searchQuery,
-        fromDate,
-        toDate
-      );
-      setOfferings(offeringData.offerings);
-      setTotalAmount(offeringData.totalAmount);
-
-      setTotalPages(offeringData.pages);
-
-    } catch (error) {
-      console.log(error);
-      setServerError(error?.response?.data?.message);
-      if (error.response.status === 401) {
-        window.localStorage.clear();
-        navigate("/");
-      }
-    }
-  };
-
-  // const handleDownloadPDF = async () => {
   //   try {
-  //     const response = await axios.get(
-  //       `${URL}/offerings/category?category=${category}&search=${searchQuery}&fromdate=${fromDate}&todate=${toDate}&download=true`,
-  //       {
-  //         headers: {
-  //           Authorization: token,
-  //         },
-  //       }
-  //     );
-
-  //     const Data = response.data.offerings;
-
-  //     // Handle table headers based on conditions
-  //     const tableHeading = [
-  //       "SI.No.",
-  //       category !== "NO_Name_Offerings" ? "Member ID" : "", // Add empty string for Member ID when not needed
-  //       category !== "NO_Name_Offerings" ? "Member Name" : "Name", 
-  //       "Date",
-  //       "Amount",
-  //       "Description",
-  //     ];
-
-  //     const doc = new jsPDF();
-
-  //     const headers = [tableHeading];
-
-  //     // Handle table rows based on conditions
-  //     const rows = Data.map((item, index) => [
-  //       index + 1,
-  //       category !== "NO_Name_Offerings" ? item.member_id : "", // Always provide a column, use empty string if Member ID is not needed
-  //       item.member_name,
-  //       moment(item.date).format('YYYY-MM-DD'),
-  //       item.amount,
-  //       item.description,
-  //     ]);
-
-  //     doc.autoTable({
-  //       head: headers,
-  //       body: rows,
-  //       styles: { halign: 'center' }, // Horizontally align text to center
-  //       startY: 20, // Starting Y position for the table
-  //     });
-
-  //     doc.save(`${category} Reports.pdf`);
-
-  //     console.log("PDF generated successfully!");
-
-  //   } catch (error) {
-  //     console.error("Error during API call:", error);
-  //   }
-  // };
-
-
-  // const handleDownloadPDF = async () => { 
-  //   try {
-  //     const response = await axios.get(
-  //       `${URL}/offerings/category?category=${category}&search=${searchQuery}&fromdate=${fromDate}&todate=${toDate}&download=true`,
-  //       {
-  //         headers: {
-  //           Authorization: token,
-  //         },
-  //       }
-  //     );
-
-  //     const Data = response.data.offerings;
-
-  //     // Calculate total amount
-  //     // const totalAmount = Data.reduce((sum, item) => sum + item.amount, 0);
-  //     // const totalAmount = totalAmount;
-
-  //     const tableHeading = [
-  //       "SI.No.",
-  //       category !== "NO_Name_Offerings" ? "Member ID" : "", 
-  //       category !== "NO_Name_Offerings" ? "Member Name" : "Name", 
-  //       category !== "NO_Name_Offerings" ? "Member Tamil Name" : "Tamil Name",
-  //       // "Member Tamil Name",
-  //       "Date",
-  //       "Amount",
-  //     ].filter(Boolean); // Remove empty strings
-
-  //     const doc = new jsPDF();
-
-  //     // Function to add title and total amount
-  //     const addTitle = (doc, title, totalAmount) => {
-  //       doc.setFontSize(18);
-  //       doc.setFont("helvetica", "bold");
-  //       doc.text(title, doc.internal.pageSize.width / 2, 15, { align: "center" });
-
-  //       // Add total amount on the right side
-  //       doc.setFontSize(12);
-  //       doc.setFont("helvetica", "normal");
-  //       const pageWidth = doc.internal.pageSize.width; // Get page width
-  //       const textWidth = doc.getTextWidth(`Total Amount : ${totalAmount}`); // Measure text width
-  //       doc.text(`Total Amount : ${totalAmount}`, pageWidth - textWidth - 10, 25); // Align to right
-  //     };
-
-  //     const headers = [tableHeading];
-  //        let rows;
-  //     if (category !== "NO_Name_Offerings") {
-  //       rows = Data.map((item, index) => [
-  //         index + 1,
-  //         category !== "NO_Name_Offerings" ? item.member_id : "",
-  //         item.member_name,
-  //         item.member_tamil_name,
-  //         moment(item.date).format('YYYY-MM-DD'),
-  //         item.amount,
-  //       ]); 
-  //        rows = Data.map((item, index) => [
-  //         index + 1,
-  //         item.member_name,
-  //         item.member_tamil_name,
-  //         moment(item.date).format('YYYY-MM-DD'),
-  //         item.amount,
-  //       ]);
-  //     }
-
-
-
-  //     doc.autoTable({
-  //       head: headers,
-  //       body: rows,
-  //       styles: { halign: 'center' },
-  //       margin: { top: 35 ,left: 10, right: 10}, // Ensure table doesn't overlap title
-  //       didDrawPage: function () {
-  //         addTitle(doc, category, totalAmount); // Add title & total amount on every page
+  //     const res = await axios.post(`${URL}/offerings/add`, formData, {
+  //       headers: {
+  //         Authorization: token,
   //       },
   //     });
+  //     console.log(res);
+  //     reset();
+  //     setIsModalOpen(false);
+  //     const offeringData = await fetchOfferings(
+  //       CurrentPage,
+  //       searchQuery,
+  //       fromDate,
+  //       toDate
+  //     );
+  //     setOfferings(offeringData.offerings);
+  //     setTotalAmount(offeringData.totalAmount);
 
-  //     doc.save(`${category} Report.pdf`);
-  //     console.log("PDF generated successfully!");
+  //     setTotalPages(offeringData.pages);
 
   //   } catch (error) {
-  //     console.error("Error during API call:", error);
+  //     console.log(error);
+  //     setServerError(error?.response?.data?.message);
+  //     if (error.response.status === 401) {
+  //       window.localStorage.clear();
+  //       navigate("/");
+  //     }
   //   }
   // };
+
+const onSubmit = async (formData) => {
+  formData.category = category;
+
+  try {
+    const res = await axios.post(`${URL}/offerings/add`, formData, {
+      headers: { Authorization: token },
+    });
+
+    // ✅ Show success toast
+    setResponse({
+      status: "Success",
+      message: "Offering added successfully!",
+    });
+
+    // Reset only the offering-specific fields (amount, description)
+    setValue("amount", "");
+    setValue("description", "");
+    setMemberIdSearch("");
+    setMemberNameSearch("");
+    setMemberDropdownById([]);
+    setMemberDropdownByName([]);
+    setMemberVerified(false);
+    setMemberDetails(null);
+
+    // Refresh table
+    const offeringData = await fetchOfferings(CurrentPage, searchQuery, fromDate, toDate);
+    setOfferings(offeringData.offerings);
+    setTotalAmount(offeringData.totalAmount);
+    setTotalPages(offeringData.pages);
+
+  } catch (error) {
+    console.log(error);
+
+    setResponse({
+      status: "Failed",
+      message: error?.response?.data?.message || "Failed to add offering",
+    });
+
+    if (error.response?.status === 401) {
+      window.localStorage.clear();
+      navigate("/");
+    }
+  } finally {
+    // Clear toast automatically after 3 seconds
+    setTimeout(() => {
+      setResponse({ status: null, message: "" });
+    }, 3000);
+  }
+};
+
 
 
 
@@ -580,11 +518,59 @@ export default function OfferingList() {
     }
   };
 
+  const debouncedSearchMemberById = useRef(
+    debounce(async (val) => {
+      if (!val) {
+        setMemberDropdownById([]);
+        return;
+      }
+      try {
+        const res = await axios.get(`${URL}/member-search/by-id?id=${val}`, {
+          headers: { Authorization: token },
+        });
+        if (res.data?.length > 0) {
+          setMemberDropdownById(res.data);
+          setMemberError("");
+        } else {
+          setMemberDropdownById([]);
+          setMemberError("Member not found");
+        }
+      } catch (err) {
+        console.error(err);
+        setMemberDropdownById([]);
+        setMemberError("Error searching member");
+      }
+    }, 400)
+  ).current;
 
+  const debouncedSearchMemberByName = useRef(
+    debounce(async (val) => {
+      if (!val) {
+        setMemberDropdownByName([]);
+        return;
+      }
+      try {
+        const res = await axios.get(`${URL}/member-search?name=${val}`, {
+          headers: { Authorization: token },
+        });
+        if (res.data?.length > 0) {
+          setMemberDropdownByName(res.data);
+          setMemberError("");
+        } else {
+          setMemberDropdownByName([]);
+          setMemberError("Member not found");
+        }
+      } catch (err) {
+        console.error(err);
+        setMemberDropdownByName([]);
+        setMemberError("Error searching member");
+      }
+    }, 400)
+  ).current;
 
 
   return (
-    <div className="p-4">
+    <div className="p-1">
       <div className="flex flex-col items-center justify-between px-3 space-y-4 sm:flex-row sm:space-y-0 sm:space-x-11">
         <div className="text-xl font-bold capitalize">{category}</div>
         {/* <div className="flex space-x-5">
@@ -596,10 +582,10 @@ export default function OfferingList() {
         </div> */}
       </div>
 
-      <div className="h-full p-5 mx-1 mt-3 bg-white shadow-md rounded-xl ">
+      <div className="h-full p-3 mx-1 mt-3 bg-white shadow-md rounded-xl ">
         <div className="flex flex-col items-center justify-between lg:flex-row">
-          <div className="flex flex-wrap items-center p-4 space-x-3 space-y-3 lg:space-y-0 lg:space-x-3">
-            <div className="flex flex-col items-start w-full px-1 space-y-2 border rounded-lg lg:flex-row lg:items-center lg:space-y-0 lg:w-auto">
+          <div className="flex flex-wrap items-center  space-x-3 space-y-3 lg:space-y-0 lg:space-x-3">
+            <div className="flex flex-col items-start w-full px-1 space-y-2 border rounded-l lg:flex-row lg:items-center lg:space-y-0 lg:w-auto">
               <label htmlFor="from-date" className="text-gray-700">
                 From:
               </label>
@@ -673,7 +659,7 @@ export default function OfferingList() {
               />}
               label="Tamil Names Only" />
           </div>
-          <div className="flex w-full gap-x-4 lg:w-auto">
+          <div className="flex w-full lg:w-auto">
             {fromDate && toDate ? <button
               onClick={handleDownloadExcel}
               className="mr-4 text-blue-600 cursor-pointer hover:text-blue-800"
@@ -682,7 +668,7 @@ export default function OfferingList() {
             </button> : null}
             <button
               onClick={handleOpenModal}
-              className="flex items-center w-full gap-2 px-5 py-2 text-white bg-purple-500 rounded-lg lg:w-auto"
+              className="flex items-center w-full gap-2 px-5 py-2 text-white bg-lavender--600 rounded-lg lg:w-auto"
             >
               <FaPlus /> Add Offering
             </button>
@@ -703,12 +689,12 @@ export default function OfferingList() {
 
         {/* <Pagination
           currentPage={currentPage}
-          totalPages={totalPages}
+          totalPages={totalPages} 
           onPageChange={handlePageChange}
       
         /> */}
 
-        <div className="flex items-center justify-center mt-4 space-x-2">
+        <div className="relative flex flex-wrap items-center justify-center mt-4 space-x-3 select-none">
           <button
             onClick={() => setCurrentPage(CurrentPage - 1)}
             disabled={CurrentPage === 1}
@@ -718,8 +704,8 @@ export default function OfferingList() {
           </button>
           <button
             className={`px-4 py-2 rounded ${CurrentPage
-                ? "bg-lavender--600 text-white"
-                : "bg-gray-200 text-gray-700"
+              ? "bg-lavender--600 text-white"
+              : "bg-gray-200 text-gray-700"
               }`}
           >
             {CurrentPage}
@@ -731,7 +717,7 @@ export default function OfferingList() {
           >
             Next
           </button>
-          <div className="absolute flex px-3 space-x-2 rounded right-10 ">
+          <div className="absolute flex px-5 space-x-2 rounded right-10 ">
             <span className="px-4 py-2 text-center text-gray-700 bg-gray-100 rounded" >Total Page: <span >{TotalPages}</span>
             </span>
             <span
@@ -761,79 +747,77 @@ export default function OfferingList() {
             </div>
           )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className={MemberDisable ? 'hidden' : ''}>
-              <label
-                htmlFor="member_id"
-                className="block text-lg font-medium text-gray-700"
-              >
-                Member Id
-              </label>
-              {/* <input
-  id="member_id"
-  type="text"
-  placeholder="Enter Member Id"
-  disabled={MemberDisable}
-  className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-  {...(!MemberDisable && register("member_id", {
-    required: "Member Id is required",
-  }))}
-/> */}
+            <div>
+              <label className="block text-lg font-medium text-gray-700">Member ID</label>
               <input
-                id="member_id"
                 type="text"
-                placeholder="Enter Member Id"
-                disabled={MemberDisable}
-                className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                onBlur={(e) => e.target.value = e.target.value.trim()} // Trims spaces on blur
-                {...(!MemberDisable && register("member_id", {
-                  required: "Member Id is required",
-                  setValueAs: (value) => value.trim() // Ensures value is trimmed before submission
-                }))}
+                placeholder="Search by ID"
+                className="block w-full mt-1 border-gray-300 rounded-md shadow-sm sm:text-sm"
+                {...register("member_id", { required: "Member ID is required" })}
+                value={memberIdSearch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setMemberIdSearch(val);
+                  debouncedSearchMemberById(val);
+                }}
               />
-              {checkingMember && (
-                <p className="text-sm text-blue-500">Checking...</p>
-              )}
-              {errors.member_id && (
-                <p className="text-sm text-red-500">
-                  {errors.member_id.message}
+              {/* ✅ Verification Message */}
+              {memberVerified && (
+                <p className="flex items-center gap-2 text-sm text-green-600 mt-1">
+                  Member verified successfully <MdVerified />
                 </p>
               )}
-              {memberDetails?.message && (
-                <p className="flex items-center gap-2 text-sm text-green-500">
-                  {memberDetails?.message} <MdVerified />
-                </p>
+              
+              {!memberVerified && memberIdSearch.trim() !== "" && memberDropdownById.length === 0 && (
+                <p className="text-sm text-red-500 mt-1">Member not found</p>
               )}
-              {!errors.member_id && memberError && (
-                <p className="text-sm text-red-500">{memberError}</p>
-              )}
-              {serverError && (
-                <p className="text-sm text-red-500">{serverError}</p>
+
+              {!memberVerified && memberNameSearch.trim() !== "" && memberDropdownByName.length === 0 && (
+                <p className="text-sm text-red-500 mt-1">Member not found</p>
               )}
             </div>
 
+            {/* Member Name */}
             <div>
-              <label
-                htmlFor="member_name"
-                className="block text-lg font-medium text-gray-700"
-              >
-                {MemberDisable ? 'Name' : ' Member Name'}
-              </label>
+              <label className="block text-lg font-medium text-gray-700">Member Name</label>
               <input
-                id="member_name"
                 type="text"
-                disabled={checking_NO_Name_MemberID}
-                placeholder={MemberDisable ? 'Enter Name' : 'Enter Member Name '}
-                className="block w-full mt-1 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                {...register("member_name", {
-                  required: "Invalid member ID. Please check and try again.",
-                })}
+                placeholder="Search by Name"
+                className="block w-full mt-1 border-gray-300 rounded-md shadow-sm sm:text-sm"
+                {...register("member_name", { required: "Member Name is required" })}
+                value={memberNameSearch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setMemberNameSearch(val);
+                  debouncedSearchMemberByName(val);
+                }}
               />
-              {errors.member_name && (
-                <p className="text-sm text-red-500">
-                  {errors.member_name.message}
-                </p>
-              )}
             </div>
+
+            {/* ✅ Unified Dropdown */}
+            {(memberDropdownById.length > 0 || memberDropdownByName.length > 0) && (
+              <ul className="absolute left-1/2 -translate-x-1/2 mt-[75px] w-[90%] bg-white border border-gray-200 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
+                {(memberDropdownById.length > 0 ? memberDropdownById : memberDropdownByName).map((m) => (
+                  <li
+                    key={m.member_id}
+                    className="flex px-3 py-2 text-sm text-gray-700 hover:bg-indigo-50 cursor-pointer transition"
+                    onClick={() => {
+                      setMemberIdSearch(m.member_id);
+                      setMemberNameSearch(m.member_name);
+                      setValue("member_id", m.member_id);
+                      setValue("member_name", m.member_name);
+                      setMemberDropdownById([]);
+                      setMemberDropdownByName([]);
+                      setMemberVerified(true);
+                    }}
+                  >
+                    <span className="w-[410px] font-medium">{m.member_id}</span>
+                    <span className="flex-1">{m.member_name}</span>
+                    {/* <span className="w-[160px] text-gray-500">{m.mobile_number}</span> */}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             <div>
               <label
@@ -906,7 +890,7 @@ export default function OfferingList() {
             </button>
             <button
               type="submit"
-              className="inline-flex justify-center px-4 py-2 text-base font-medium text-white bg-purple-600 border border-transparent rounded-md shadow-sm hover:bg-purple-700 focus:outline-none focus:ring-0 sm:text-sm"
+              className="inline-flex justify-center px-4 py-2 text-base font-medium text-white bg-lavender--600 border border-transparent rounded-md shadow-sm hover:bg-lavender--600 focus:outline-none focus:ring-0 sm:text-sm"
             >
               Save
             </button>
@@ -914,13 +898,21 @@ export default function OfferingList() {
         </form>
       </Modal>
 
-      {Response.status !== null ? (
+      {/* {Response.status !== null ? (
         Response.status === "Success" ? (
           <SuccessMessage Message={Response.message} />
         ) : Response.status === "Failed" ? (
           <FailedMessage Message={Response.message} />
         ) : null
-      ) : null}
+      ) : null} */}
+      {Response.status && (
+  <div className="fixed top-4 right-4 z-[9999]">
+    {Response.status === "Success" ? 
+      <SuccessMessage Message={Response.message} /> : 
+        <FailedMessage Message={Response.message} />
+    }
+  </div>
+)}
     </div>
   );
 }

@@ -1,6 +1,19 @@
 import React from "react";
+import { useEffect, useState } from "react";
 
 export function SuccessMessage({ Message }) {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setVisible(false);
+    }, 3000); // 2 seconds
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!visible) return null;
+
   return (
     <div
       className="fixed flex items-center w-fit max-w-sm p-4 space-x-4 text-gray-500 bg-white divide-x rtl:divide-x-reverse divide-gray-200 rounded-lg shadow top-5 right-5 dark:text-gray-400 dark:divide-gray-700 space-x dark:bg-gray-800"
@@ -22,8 +35,8 @@ export function SuccessMessage({ Message }) {
       <div className="ms-3 text-sm font-normal">{Message}</div>
       <button
         type="button"
+        onClick={() => setVisible(false)} // close manually
         className="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700"
-        data-dismiss-target="#toast-success"
         aria-label="Close"
       >
         <span className="sr-only">Close</span>
@@ -47,6 +60,17 @@ export function SuccessMessage({ Message }) {
   );
 }
 export function FailedMessage({ Message }) {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setVisible(false);
+    }, 3000); // ⏳ auto-hide after 2 seconds
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!visible) return null;
+
   return (
     <div
       id="toast-danger"
@@ -68,8 +92,8 @@ export function FailedMessage({ Message }) {
       <div className="ms-3 text-sm font-normal">{Message}</div>
       <button
         type="button"
+        onClick={() => setVisible(false)} // ✅ manual close
         className="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700"
-        data-dismiss-target="#toast-danger"
         aria-label="Close"
       >
         <span className="sr-only">Close</span>
@@ -93,6 +117,17 @@ export function FailedMessage({ Message }) {
   );
 }
 export function WarningMessage({ Message }) {
+  const [visible, setVisible] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setVisible(false);
+    }, 3000); // ⏳ auto-hide after 2 seconds
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!visible) return null;
+
   return (
     <div
       id="toast-warning"
@@ -114,8 +149,8 @@ export function WarningMessage({ Message }) {
       <div className="ms-3 text-sm font-normal">{Message}</div>
       <button
         type="button"
+        onClick={() => setVisible(false)} // ✅ manual close
         className="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700"
-        data-dismiss-target="#toast-warning"
         aria-label="Close"
       >
         <span className="sr-only">Close</span>

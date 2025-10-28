@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import Modal from "../../Components/Expense/ExpenseFormModal";
 import { MdVerified } from "react-icons/md";
 import { FailedMessage, SuccessMessage } from "../../Components/ToastMessage";
+import { FaSackDollar } from "react-icons/fa6";
 
 export default function OfferType() {
   const [category, setCategory] = useState([]);
@@ -20,8 +21,10 @@ export default function OfferType() {
   const [memberError, setMemberError] = useState("");
   const [checkingMember, setCheckingMember] = useState(false);
   const [memberDetails, setMemberDetails] = useState(null);
+  const [newCategory, setNewCategory] = useState("");
+  const [categories, setCategories] = useState([]);
   const token = window.localStorage.getItem("token");
-  // Get today's date in the format YYYY-MM-DD
+  // Get today's date in the format YYYY-MM-DD 
   const getCurrentDate = () => {
     const today = new Date();
     return today.toISOString().split("T")[0];
@@ -114,44 +117,36 @@ export default function OfferType() {
   };
 
   const fetchCategories = async () => {
-    try {
-      const response = await axios.get(`${URL}/offerings/categories`, {
-        headers: {
-          Authorization: token,
-        },
+  try {
+    const response = await axios.get(`${URL}/categories`, {
+      headers: { Authorization: token },
+    });
+    return response.data;
+  } catch (error) {
+    if (error.response.status === 401) {
+      setResponse({
+        status: "Failed",
+        message: "Un Authorized! Please Login Again.",
       });
-      return response.data;
-    } catch (error) {
-      // if (error.response.status === 401) {
-      //   window.localStorage.clear();
-      //   navigate("/");
-      // }
-      // console.error("Error fetching categories:", error);
-      // return [];
-      if (error.response.status === 401) {
-        setResponse({
-          status: "Failed",
-          message: "Un Authorized! Please Login Again.",
-        });
-        setTimeout(() => {
-          window.localStorage.clear();
-          navigate("/");
-        }, 5000);
-      }
-      if (error.response.status === 500) {
-        setResponse({
-          status: "Failed",
-          message: "Server Unavailable!",
-        });
-        setTimeout(() => {
-          setResponse({
-            status: null,
-            message: "",
-          });
-        }, 5000);
-      }
+      setTimeout(() => {
+        window.localStorage.clear();
+        navigate("/");
+      }, 5000);
     }
-  };
+    if (error.response.status === 500) {
+      setResponse({
+        status: "Failed",
+        message: "Server Unavailable!",
+      });
+      setTimeout(() => {
+        setResponse({ status: null, message: "" });
+      }, 5000);
+    }
+  }
+};
+
+
+
 
   const checkMember = async (memberId) => {
     if (memberId.length > 11) {
@@ -236,7 +231,19 @@ export default function OfferType() {
       />
     );
   };
+const handleAddCategory = async () => {
+  if (!newCategory.trim()) return;
 
+  try {
+    await axios.post(`${URL}/categories`, { name: newCategory }, {
+      headers: { Authorization: token }
+    });
+    setNewCategory("");
+    setCategories(await fetchCategories()); // refresh list
+  } catch (err) {
+    console.error("Error creating category", err);
+  }
+};
   if (loading) {
     return (
       <div className="h-3/4 flex justify-center items-center">
@@ -248,231 +255,112 @@ export default function OfferType() {
   return (
     <div className="p-4">
       <div className="flex flex-wrap justify-start gap-10">
-        {category?.map((type) => (
-          <div
-            key={type}
-            onClick={() => navigate(`/admin/offerings/Common/list/${type}`)}
-            className="bg-white cursor-pointer flex flex-col items-center justify-center space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] h-[100px] shadow-md rounded-lg"
-          >
-            <img src={MoneyIcon} className="w-[30px] h-[30px]" alt={type} />
-            <span className="text-xl text-lavender--600 font-bold capitalize">
-              {type}
-            </span>
-          </div>
-        ))}
+  {category?.map((cat) => (
+    <div
+      key={cat._id} // use _id
+      onClick={() =>
+        navigate(`/admin/offerings/Common/list/${cat.name}`)
+      }
+      className="bg-white cursor-pointer flex flex-col items-center justify-center space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] h-[100px] shadow-md rounded-lg"
+    >
+      {/* <img src={MoneyIcon} className="w-[30px] h-[30px]" alt={cat.name} /> */}
+      <FaSackDollar className="w-[25px] h-[25px] text-lavender--600"/>
+      <span className="text-xl text-lavender--600 font-bold capitalize">
+        {cat.name}
+      </span>
+    </div>
+  ))}
 
-        <div
-          onClick={handleOpenModal}
-          className="bg-white cursor-pointer flex flex-col items-center justify-center space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] h-[100px] rounded-lg border-2 border-dashed border-lavender--600"
-        >
-          <img
-            src={AddIcon}
-            className="w-[30px] h-[30px]"
-            alt="New Offerings"
-          />
-          <span className="text-md text-lavender--600" style={{ color: "lavender--600" }}>
-            New Offerings
-          </span>
-        </div>
-      </div>
+  <div
+    onClick={handleOpenModal}
+    className="bg-white cursor-pointer flex flex-col items-center justify-center space-y-4 w-full sm:w-[48%] md:w-[30%] lg:w-[22%] h-[100px] rounded-lg border-2 border-dashed border-lavender--600"
+  >
+    <img src={AddIcon} className="w-[30px] h-[30px]" alt="New Offerings" />
+    <span className="text-md text-lavender--600" style={{ color: "lavender--600" }}>
+      New Offerings
+    </span>
+  </div>
+</div>
+
 
       <Modal
-        isOpen={isModalOpen}
-        onClose={handleCloseModal}
-        title="New Offering"
+  isOpen={isModalOpen}
+  onClose={handleCloseModal}
+  title="New Category"
+>
+  <form
+    onSubmit={handleSubmit(async (data) => {
+      try {
+        // use the new categories endpoint
+        await axios.post(
+          `${URL}/categories`,
+          { name: data.category }, // backend expects { name }
+          {
+            headers: {
+              Authorization: token,
+            },
+          }
+        );
+
+        // Refresh categories after adding
+        const categoryData = await fetchCategories();
+        setCategory(categoryData);
+
+        reset();
+        setIsModalOpen(false);
+        setResponse({
+          status: "Success",
+          message: "Category created successfully!",
+        });
+      } catch (error) {
+        setResponse({
+          status: "Failed",
+          message:
+            error?.response?.data?.message || "Failed to create category",
+        });
+      }
+    })}
+  >
+    <div className="mb-4">
+      <label
+        htmlFor="category"
+        className="block text-lg font-medium text-gray-700"
       >
-        <form onSubmit={handleSubmit(onSubmit)}>
-          {memberDetails?.member?.member_photo && (
-            <div className="flex justify-end">
-              <img
-                src={`data:image/*;base64,${memberDetails?.member?.member_photo}`}
-                alt="Profile Image"
-                className="w-[50px] h-[50px] rounded"
-              />
-            </div>
-          )}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label
-                htmlFor="member_id"
-                className="block text-lg font-medium text-gray-700"
-              >
-                Member Id
-              </label>
-              <input
-                id="member_id"
-                type="text"
-                placeholder="Enter Member Id"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("member_id", {
-                  required: "Member Id is required",
-                })}
-              />
-              {/* <input
-                id="member_id"
-                type="text"
-                placeholder="Enter 12-digit Member Id"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
-                {...register("member_id", {
-                  required: "Member Id is required",
-                  pattern: {
-                    value: /^\d{12}$/,
-                    message: "Member Id must be exactly 12 digits",
-                  },
-                })}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (value.length === 12) {
-                    checkMember(value);
-                  }
-                }}
-              /> */}
-              {checkingMember && (
-                <p className="text-blue-500 text-sm">Checking...</p>
-              )}
-              {errors.member_id && (
-                <p className="text-red-500 text-sm">
-                  {errors.member_id.message}
-                </p>
-              )}
-              {memberDetails?.message && (
-                <p className="text-green-500 text-sm flex items-center gap-2">
-                  {memberDetails?.message} <MdVerified />
-                </p>
-              )}
-              {!errors.member_id && memberError && (
-                <p className="text-red-500 text-sm">{memberError}</p>
-              )}
-              {serverError && (
-                <p className="text-red-500 text-sm">{serverError}</p>
-              )}
-            </div>
+        Category Name
+      </label>
+      <input
+        id="category"
+        type="text"
+        placeholder="Enter category name"
+        className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
+        {...register("category", {
+          required: "Category name is required",
+        })}
+      />
+      {errors.category && (
+        <p className="text-red-500 text-sm">{errors.category.message}</p>
+      )}
+    </div>
 
-            <div>
-              <label
-                htmlFor="member_name"
-                className="block text-lg font-medium text-gray-700"
-              >
-                Member Name
-              </label>
-              <input
-                id="member_name"
-                type="text"
-                disabled={true}
-                placeholder="Enter Member Name"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("member_name", {
-                  required: "Invalid member ID. Please check and try again.",
-                })}
-              />
-              {errors.member_name && (
-                <p className="text-red-500 text-sm">
-                  {errors.member_name.message}
-                </p>
-              )}
-            </div>
+    <div className="flex justify-end gap-3">
+      <button
+        type="button"
+        onClick={handleCloseModal}
+        className="inline-flex justify-center rounded-md px-4 py-2 text-base font-medium text-red-500 sm:text-sm"
+      >
+        Discard
+      </button>
+      <button
+        type="submit"
+        className="inline-flex justify-center rounded-md px-4 py-2 bg-lavender--600 text-base font-medium text-white sm:text-sm"
+      >
+        Save
+      </button>
+    </div>
+  </form>
+</Modal>
 
-            <div>
-              <label
-                htmlFor="category"
-                className="block text-lg font-medium text-gray-700"
-              >
-                New Category
-              </label>
-              <input
-                id="category"
-                type="text"
-                placeholder="Enter new category"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("category", {
-                  required: "Category name is required",
-                })}
-              />
-              {errors.category && (
-                <p className="text-red-500 text-sm">
-                  {errors.category.message}
-                </p>
-              )}
-            </div>
 
-            <div>
-              <label
-                htmlFor="date"
-                className="block text-lg font-medium text-gray-700"
-              >
-                Date
-              </label>
-              <input
-                id="date"
-                type="date"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("date", { required: "Date is required" })}
-              />
-              {errors.date && (
-                <p className="text-red-500 text-sm">{errors.date.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label
-                htmlFor="amount"
-                className="block text-lg font-medium text-gray-700"
-              >
-                Amount
-              </label>
-              <input
-                id="amount"
-                type="text"
-                placeholder="Rs"
-                className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-                {...register("amount", {
-                  required: "Amount is required",
-                  pattern: {
-                    value: /^\d+(\.\d{1,2})?$/,
-                    message:
-                      "Amount should be a number with up to two decimal places",
-                  },
-                })}
-              />
-              {errors.amount && (
-                <p className="text-red-500 text-sm">{errors.amount.message}</p>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <label
-              htmlFor="description"
-              className="block text-lg font-medium text-gray-700"
-            >
-              Description
-            </label>
-            <input
-              id="description"
-              type="text"
-              placeholder="Enter Description"
-              className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-lavender--600 focus:ring-lavender--600 sm:text-sm"
-              {...register("description")}
-            />
-          </div>
-
-          <div className="mt-4 flex gap-3 justify-end">
-            <button
-              type="button"
-              className="inline-flex justify-center rounded-md border border-transparent px-4 py-2 text-base font-medium text-red-500 focus:outline-none focus:ring-0 sm:text-sm"
-              onClick={handleCloseModal}
-            >
-              Discard
-            </button>
-            <button
-              type="submit"
-              className="inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-lavender--600 text-base font-medium text-white hover:bg-lavender--600 focus:outline-none focus:ring-0 sm:text-sm"
-            >
-              Save
-            </button>
-          </div>
-        </form>
-      </Modal>
 
       {Response.status !== null ? (
         Response.status === "Success" ? (

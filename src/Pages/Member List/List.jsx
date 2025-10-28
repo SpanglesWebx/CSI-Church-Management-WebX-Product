@@ -10,7 +10,7 @@ import 'jspdf-autotable';
 import Dropdown from "../../Components/Helpers/DropDown";
 import { notoSansTamil } from '../../../NotoSansTamil';
 import ExcelJS from "exceljs";
-import { saveAs } from "file-saver"; 
+import { saveAs } from "file-saver";
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Checkbox from '@mui/material/Checkbox';
 
@@ -49,20 +49,7 @@ function List() {
     fetchData(pageParam, searchParam, statusParam);
   }, [location.search]);
 
-  // // Update URL params when search, page, or status changes
-  // useEffect(() => {
-  //   const params = new URLSearchParams();
-  //   if (Search) {
-  //     params.append("search", Search);
-  //   }
-  //   if (CurrentPage) {
-  //     params.append("page", CurrentPage);
-  //   }
-  //   if (selectedCategory) {
-  //     params.append("status", selectedCategory);
-  //   }
-  //   navigate(`?${params.toString()}`, { replace: true });
-  // }, [Search, CurrentPage, selectedCategory]);
+
 
   const isInitialRender = useRef(true);
 
@@ -71,7 +58,7 @@ function List() {
       isInitialRender.current = false; // Skip on the first render
       return;
     }
-  
+
     const params = new URLSearchParams();
     if (Search) {
       params.append("search", Search);
@@ -84,11 +71,11 @@ function List() {
     }
     navigate(`?${params.toString()}`, { replace: true });
   }, [Search, CurrentPage, selectedCategory, navigate]);
-  
+
 
 
   const fetchData = async (page, search, status) => {
-    
+
     // Abort the previous request if one exists
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -158,57 +145,6 @@ function List() {
     setSelectedCategory(item); // Update selected category (status)
   };
 
-  // const tableHeading = [
-  //   "Sl. no.",
-  //   "Member ID",
-  //   "Member Name",
-  //   "Family Id",
-  //   "Family Head Name",
-  //   "Status",
-  // ];
-
-  // const handleDownloadPDF = async () => {
-  //   setIsDownloading(true);
-  //   try {
-  //     const statusQuery = selectedCategory === "All" ? "" : selectedCategory;
-  //     const res = await axios.get(
-  //       `${URL}/member/download-list?status=${statusQuery}`,
-  //       {
-  //         headers: {
-  //           Authorization: token,
-  //         },
-  //       }
-  //     );
-
-  //     const Data = res.data.RegisteredData;
-
-  //     const doc = new jsPDF();
-
-  //     const headers = [tableHeading];
-
-  //     const rows = Data.map((item, index) => [
-  //       index + 1,
-  //       item.member_id,
-  //       item.member_name,
-  //       item.family_id,
-  //       item.family_head_name,
-  //       item.status,
-  //     ]);
-
-  //     doc.autoTable({
-  //       head: headers,
-  //       body: rows,
-  //     });
-
-  //     doc.save("Member Reports.pdf");
-
-  //     console.log("PDF generated successfully!");
-  //   } catch (error) {
-  //     console.error("Error generating PDF:", error);
-  //   } finally {
-  //     setIsDownloading(false);
-  //   }
-  // };
 
 
 
@@ -220,57 +156,56 @@ function List() {
 
 
 
-  
- const handleDownloadExcel = async () => {
-  try {
-    const statusQuery = selectedCategory === "All" ? "" : selectedCategory;
+  const handleDownloadExcel = async () => {
+    try {
+      const statusQuery = selectedCategory === "All" ? "" : selectedCategory;
 
-    const res = await axios.get(
-      `${URL}/member/download-list?status=${statusQuery}`,
-      { headers: { Authorization: token } }
-    );
+      const res = await axios.get(
+        `${URL}/member/download-list?status=${statusQuery}`,
+        { headers: { Authorization: token } }
+      );
 
-    const Data = res.data.RegisteredData;
+      const Data = res.data.RegisteredData;
 
-    const workbook = new ExcelJS.Workbook();
-    const worksheet = workbook.addWorksheet("Member List", {
-      pageSetup: {
-        paperSize: 9,
-        orientation: "portrait",
-        fitToPage: true,
-        fitToWidth: 1,
-        fitToHeight: 0,
-        horizontalCentered: true,
-        margins: {
-          left: 0.3,
-          right: 0.3,
-          top: 0.5,
-          bottom: 0.5,
-          header: 0.3,
-          footer: 0.3,
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet("Member List", {
+        pageSetup: {
+          paperSize: 9,
+          orientation: "portrait",
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 0,
+          horizontalCentered: true,
+          margins: {
+            left: 0.3,
+            right: 0.3,
+            top: 0.5,
+            bottom: 0.5,
+            header: 0.3,
+            footer: 0.3,
+          },
         },
-      },
-    });
+      });
 
-    // Freeze header row
-    worksheet.views = [{ state: "frozen", ySplit: 1 }];
+      // Freeze header row
+      worksheet.views = [{ state: "frozen", ySplit: 1 }];
 
-    // Title row
-    const title =
-      selectedCategory === "All"
-        ? "Member List"
-        : `${selectedCategory} Member List`;
-    const titleRow = worksheet.addRow([title]);
-    titleRow.font = { size: 14, bold: true };
-    titleRow.alignment = { horizontal: "center" };
-    const totalCols = showTamilOnly ? 5 : 7;
-    worksheet.mergeCells(`A${titleRow.number}:${String.fromCharCode(64 + totalCols)}${titleRow.number}`);
-    worksheet.addRow([]); // Spacer
+      // Title row
+      const title =
+        selectedCategory === "All"
+          ? "Member List"
+          : `${selectedCategory} Member List`;
+      const titleRow = worksheet.addRow([title]);
+      titleRow.font = { size: 14, bold: true };
+      titleRow.alignment = { horizontal: "center" };
+      const totalCols = showTamilOnly ? 5 : 7;
+      worksheet.mergeCells(`A${titleRow.number}:${String.fromCharCode(64 + totalCols)}${titleRow.number}`);
+      worksheet.addRow([]); // Spacer
 
-    // Headers
-    const headers = showTamilOnly
-      ? ["SI.No.", "Member ID", "Member Tamil Name", "Family ID", "Status"]
-      : [
+      // Headers
+      const headers = showTamilOnly
+        ? ["SI.No.", "Member ID", "Member Tamil Name", "Family ID", "Status"]
+        : [
           "SI.No.",
           "Member ID",
           "Member Name",
@@ -278,33 +213,35 @@ function List() {
           "Family ID",
           "Family Head Name",
           "Status",
+          "Email",
         ];
 
-    worksheet.addRow(headers);
+      worksheet.addRow(headers);
 
-    const headerRow = worksheet.getRow(3);
-    headerRow.eachCell((cell) => {
-      cell.font = { bold: true };
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-      cell.border = {
-        top: { style: "thin" },
-        left: { style: "thin" },
-        bottom: { style: "thin" },
-        right: { style: "thin" },
-      };
-    });
+      const headerRow = worksheet.getRow(3);
+      headerRow.eachCell((cell) => {
+        cell.font = { bold: true };
+        cell.alignment = { horizontal: "center", vertical: "middle" };
+        cell.border = {
+          top: { style: "thin" },
+          left: { style: "thin" },
+          bottom: { style: "thin" },
+          right: { style: "thin" },
+        };
+      });
 
-    // Data rows
-    Data.forEach((item, index) => {
-      const rowData = showTamilOnly
-        ? [
+      // Data rows
+      Data.forEach((item, index) => {
+        const rowData = showTamilOnly
+          ? [
             index + 1,
             item.member_id,
             item.member_tamil_name,
             item.family_id,
             item.status,
+            item.email,
           ]
-        : [
+          : [
             index + 1,
             item.member_id,
             item.member_name,
@@ -312,35 +249,37 @@ function List() {
             item.family_id,
             item.family_head_name,
             item.status,
+            item.email,
           ];
 
-      const row = worksheet.addRow(rowData);
+        const row = worksheet.addRow(rowData);
 
-      row.eachCell((cell, colNumber) => {
-        cell.border = {
-          top: { style: "thin" },
-          left: { style: "thin" },
-          bottom: { style: "thin" },
-          right: { style: "thin" },
-        };
-        cell.alignment = {
-          horizontal: [1, 2, 4, 5].includes(colNumber) ? "center" : "left",
-          vertical: "middle",
-          wrapText: true,
-        };
+        row.eachCell((cell, colNumber) => {
+          cell.border = {
+            top: { style: "thin" },
+            left: { style: "thin" },
+            bottom: { style: "thin" },
+            right: { style: "thin" },
+          };
+          cell.alignment = {
+            horizontal: [1, 2, 4, 5].includes(colNumber) ? "center" : "left",
+            vertical: "middle",
+            wrapText: true,
+          };
+        });
       });
-    });
 
-    // Adjusted column widths
-    worksheet.columns = showTamilOnly
-      ? [
+      // Adjusted column widths
+      worksheet.columns = showTamilOnly
+        ? [
           { width: 8 },   // SI.No.
           { width: 15 },  // Member ID
           { width: 25 },  // Member Tamil Name
           { width: 15 },  // Family ID
           { width: 15 },  // Status
+          { width: 25 },
         ]
-      : [
+        : [
           { width: 8 },   // SI.No.
           { width: 15 },  // Member ID
           { width: 22 },  // Member Name
@@ -348,27 +287,28 @@ function List() {
           { width: 15 },  // Family ID
           { width: 22 },  // Family Head Name
           { width: 15 },  // Status
+          { width: 25 },
         ];
 
-    // Generate and download Excel
-    const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], {
-      type:
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-    });
+      // Generate and download Excel
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], {
+        type:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      });
 
-    const filename = `${title.replace(/\s+/g, "_")}.xlsx`;
-    saveAs(blob, filename);
-  } catch (error) {
-    console.error("Excel generation failed:", error);
-    alert("Failed to generate Excel. Check console.");
-  }
-};
+      const filename = `${title.replace(/\s+/g, "_")}.xlsx`;
+      saveAs(blob, filename);
+    } catch (error) {
+      console.error("Excel generation failed:", error);
+      alert("Failed to generate Excel. Check console.");
+    }
+  };
 
 
-  
-  
-  
+
+
+
 
   return (
     <React.Fragment>
@@ -378,7 +318,7 @@ function List() {
         </div>
       )}
 
-<div className="flex flex-col w-full p-5 mt-5 space-y-10 bg-white rounded-t-lg">
+      <div className="flex flex-col w-full p-4 mt-5 space-y-10 bg-white rounded-t-lg">
         <div className="flex flex-wrap items-center justify-between space-y-5">
           <div className="inline-flex space-x-3">
             <h1 className="text-lg font-semibold text-lavender--600">
@@ -387,11 +327,11 @@ function List() {
           </div>
           <div className="flex items-center space-x-5">
             <FormControlLabel control={
-                          <Checkbox
-                            checked={showTamilOnly}
-                            onChange={(e) => setShowTamilOnly(e.target.checked)}
-                          />}
-                          label="Tamil Names Only" />
+              <Checkbox
+                checked={showTamilOnly}
+                onChange={(e) => setShowTamilOnly(e.target.checked)}
+              />}
+              label="Tamil Names Only" />
             <div className="w-full lg:w-auto">
               <Dropdown
                 items={categories}
@@ -463,16 +403,16 @@ function List() {
                   "Status",
                   "Action",
                 ].filter((heading) => {
-      if (showTamilOnly && (heading === "Member Name" || heading === "Family Head Name")) {
-        return false;
-      }
-      return true;
-    })
-    .map((item, index) => (
-      <th scope="col" className="px-4 py-3" key={index}>
-        {item}
-      </th>
-    ))}
+                  if (showTamilOnly && (heading === "Member Name" || heading === "Family Head Name")) {
+                    return false;
+                  }
+                  return true;
+                })
+                  .map((item, index) => (
+                    <th scope="col" className="px-4 py-3" key={index}>
+                      {item}
+                    </th>
+                  ))}
               </tr>
             </thead>
             <tbody>
@@ -488,16 +428,15 @@ function List() {
                   )}
                   <td className="px-4 py-4 text-sm">{item.member_tamil_name}</td>
                   <td className="px-4 py-4 text-sm text-center">{item.family_id}</td>
-                  
+
                   {!showTamilOnly && (
                     <td className="px-4 py-4 text-sm">{item.family_head_name}</td>
                   )}
                   <td
-                    className={`${
-                      item.status === "Active"
+                    className={`${item.status === "Active"
                         ? "text-green-600"
                         : "text-red-600"
-                    } px-4 py-4 text-sm font-semibold text-center`}
+                      } px-4 py-4 text-sm font-semibold text-center`}
                   >
                     {item.status}
                   </td>
@@ -528,7 +467,7 @@ function List() {
           </table>
         )}
 
-        <div className="flex items-center justify-center mt-4 space-x-2">
+        <div className="relative flex flex-wrap items-center justify-center mt-4 space-x-3 select-none ">
           <button
             onClick={() => setCurrentPage(CurrentPage - 1)}
             disabled={CurrentPage === 1}
@@ -537,11 +476,10 @@ function List() {
             Previous
           </button>
           <button
-            className={`px-4 py-2 rounded ${
-              CurrentPage
+            className={`px-4 py-2 rounded ${CurrentPage
                 ? "bg-lavender--600 text-white"
                 : "bg-gray-200 text-gray-700"
-            }`}
+              }`}
           >
             {CurrentPage}
           </button>
@@ -552,16 +490,16 @@ function List() {
           >
             Next
           </button>
-          <div className="absolute flex px-3 space-x-2 rounded right-5 ">
-  <span  className="px-4 py-2 text-center text-gray-700 bg-gray-100 rounded" >Total Page: <span >{TotalPages}</span>
- </span>
- <span
-  onClick={() => setCurrentPage(TotalPages)}
-  className={`${TotalPages === CurrentPage ? 'disabled opacity-50  bg-gray-100 px-4 py-2 cursor-not-allowed' : 'px-4 py-2 text-blue-400 bg-gray-100 rounded active:text-blue-800 hover:cursor-pointer'} `}
->
-  Last Page
-</span>
- </div>
+          <div className="absolute flex px-5 space-x-2 rounded right-1 ">
+            <span className="px-4 py-2 text-center text-gray-700 bg-gray-100 rounded" >Total Page: <span >{TotalPages}</span>
+            </span>
+            <span
+              onClick={() => setCurrentPage(TotalPages)}
+              className={`${TotalPages === CurrentPage ? 'disabled opacity-50  bg-gray-100 px-4 py-2 cursor-not-allowed' : 'px-4 py-2 text-blue-400 bg-gray-100 rounded active:text-blue-800 hover:cursor-pointer'} `}
+            >
+              Last Page
+            </span>
+          </div>
         </div>
       </div>
       {Response.status !== null ? (

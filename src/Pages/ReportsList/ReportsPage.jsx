@@ -6,6 +6,7 @@ import Baptism from "/src/Components/Reports/Baptism";
 import Communion from "/src/Components/Reports/Communion";
 import Inactive from "/src/Components/Reports/Inactive";
 import Rejoining from "/src/Components/Reports/Rejoining";
+import { AuctionReport } from "../../Components/Reports/AuctionReport";
 import Reminders from "/src/Components/Reports/Reminders";
 
 import { useState } from "react";
@@ -16,7 +17,7 @@ const ReportsPage = () => {
   console.log(active);
   return (
     <div className="relative flex h-full bg-gray-20">
-      <ReportsList active={active} setActive={setActive} />
+      <ReportsList active={active} setActive={setActive} /> 
 
       {active === 0 ? (
         <Birthday />
@@ -31,8 +32,10 @@ const ReportsPage = () => {
       ) : active === 5 ? (
         <Rejoining />
       ) :  active === 6 ? (
+        <AuctionReport />  
+        )  :  active === 7 ? (
         <Reminders />  
-        )  :(
+        ):(
         <></>
       )}
     </div>

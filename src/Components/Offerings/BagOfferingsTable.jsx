@@ -89,7 +89,7 @@ export default function OfferingTable({ offerings, loading, Data, CurrentPage })
                     {truncateWords(member.description, 3)}
                   </td>
                 ) : (
-                  <td className="p-2 text-left text-gray-700">Nil</td>
+                  <td className="p-2 text-left text-gray-700">-</td>
                 )}
               </tr>
             ))

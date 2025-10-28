@@ -157,9 +157,9 @@ function Dashboard() {
       <div className="mt-4">
         <FamilyList />
       </div>
-      <div className="mt-4">
+      {/* <div className="mt-4">
         <ExpenseList />
-      </div>
+      </div> */}
       {Response.status !== null ? (
         Response.status === "Success" ? (
           <SuccessMessage Message={Response.message} />

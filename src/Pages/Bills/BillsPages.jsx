@@ -513,22 +513,7 @@ const handleDownloadDocx = async () => {
   return (
     <div className="flex flex-col w-full p-5 mt-5 space-y-10 bg-white rounded-t-lg">
       {/* Tabs */}
-      <div className="flex space-x-4 border-b mb-4">
-        <button
-          onClick={() => setActiveTab("individual")}
-          className={`px-4 py-2 font-semibold ${activeTab === "individual" ? "border-b-2 border-[#8378FF] text-[#8378FF]" : "text-gray-500"
-            }`}
-        >
-          Individual Bill
-        </button>
-        <button
-          onClick={() => setActiveTab("overall")}
-          className={`px-4 py-2 font-semibold ${activeTab === "overall" ? "border-b-2 border-[#8378FF] text-[#8378FF]" : "text-gray-500"
-            }`}
-        >
-          Overall Bill
-        </button>
-      </div>
+      Offerings Bill
       
       {/* download progress */}
 

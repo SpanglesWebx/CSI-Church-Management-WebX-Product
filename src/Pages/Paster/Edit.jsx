@@ -30,38 +30,24 @@ function Edit() {
     primary_family_id: "",
     secondary_family_id: "",
     member_id: "",
+    pastor_role:"",
     assigned_member_id: "",
     member_name: "",
     member_tamil_name: "",
     gender: "",
     date_of_birth: "",
+    age:"",
+    aadhar_number:"",
     email: "",
-    occupation: "",
-    community: "",
-    nationality: "",
     member_photo: "",
-    permanent_address: {
-      address: "",
-      city: "",
-      district: "",
-      state: "",
-      zip_code: "",
-    },
-    present_address: {
-      address: "",
-      city: "",
-      district: "",
-      state: "",
-      zip_code: "",
-    },
-    baptized_date: "",
-    communion_date: "",
+    permanent_address: "",
+    present_address: "",
     marriage_date: "",
     joined_date: "",
-    left_date: "",
     reason_for_inactive: "",
     description: "",
     rejoining_date: "",
+    left_date: "",
     reason_for_rejoining: "",
     status: "",
   });
@@ -137,118 +123,8 @@ function Edit() {
 }, [Checkbox]);
 
 
-  // const handleSubmit = async (event) => {
-  //   event.preventDefault();
-  //   try {
-  //     setSubmitPrevent(true);
-  //     const response = await axios.put(
-  //       `${URL}/pastor/${params.id}`,
-  //       {
-  //         ...Data,
-  //       },
-  //       {
-  //         headers: {
-  //           "Content-Type": "multipart/form-data",
-  //           Authorization: token,
-  //         },
-  //       }
-  //     );
-  //     setResponse({
-  //       status: "Success",
-  //       message: "Member Details Updated Successfully.",
-  //     });
-  //     setTimeout(() => {
-  //       navigate(`/admin/pastor/${params.id}/preview`);
-  //     }, 5000);
-  //   } catch (error) {
-  //     console.error(error);
-  //     if (error.response.status === 401) {
-  //       setResponse({
-  //         status: "Failed",
-  //         message: "Un Authorized! Please Login Again.",
-  //       });
-  //       setTimeout(() => {
-  //         window.localStorage.clear();
-  //         navigate("/");
-  //       }, 5000);
-  //     }
-  //     if (error.response.status === 500) {
-  //       setResponse({
-  //         status: "Failed",
-  //         message: "Server Unavailable!",
-  //       });
-  //       setTimeout(() => {
-  //         setResponse({
-  //           status: null,
-  //           message: "",
-  //         });
-  //       }, 5000);
-  //     }
-  //   }
-  // };
-
-  // const handleSubmit = async (event) => {
-  //   event.preventDefault();
-  //   try {
-  //     setSubmitPrevent(true);
-
-  //     // Create a FormData object
-  //     const formData = new FormData();
-
-  //     // Append all form fields to FormData
-  //     for (const key in Data) {
-  //       if (typeof Data[key] === "object" && Data[key] !== null) {
-  //         formData.append(key, JSON.stringify(Data[key])); // Convert nested objects to JSON
-  //       } else {
-  //         formData.append(key, Data[key]);
-  //       }
-  //     }
-
-  //     // Append image file if selected
-  //     if (Img) {
-  //       formData.append("member_photo", Img);
-  //     }
-
-  //     const response = await axios.post(`${URL}/pastor`, formData, {
-  //       headers: {
-  //         "Content-Type": "multipart/form-data",
-  //         Authorization: token,
-  //       },
-  //     });
-
-  //     setResponse({
-  //       status: "Success",
-  //       message: "Member Details Updated Successfully.",
-  //     });
-
-  //     setTimeout(() => {
-  //       navigate(
-  //         `/admin/pastor/${response?.data?.newMember?.member_id}/preview`
-  //       );
-  //     }, 5000);
-  //   } catch (error) {
-  //     console.error(error);
-  //     if (error.response?.status === 401) {
-  //       setResponse({
-  //         status: "Failed",
-  //         message: "Unauthorized! Please Login Again.",
-  //       });
-  //       setTimeout(() => {
-  //         window.localStorage.clear();
-  //         navigate("/");
-  //       }, 5000);
-  //     }
-  //     if (error.response?.status === 500) {
-  //       setResponse({
-  //         status: "Failed",
-  //         message: "Server Unavailable!",
-  //       });
-  //       setTimeout(() => {
-  //         setResponse({ status: null, message: "" });
-  //       }, 5000);
-  //     }
-  //   }
-  // };
+  
+  
   const handleSubmit = async (event) => {
   event.preventDefault();
   try {
@@ -408,6 +284,33 @@ function Edit() {
                   value={Data.familyId}
                 />
               </div>
+              {Data.relationship_with_family_head === "head" && (
+              <div className="w-full">
+                <label
+                  htmlFor="pastor_role"
+                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                >
+                  Pastor Role
+                </label>
+                <select
+                  name="pastor_role"
+                  id="pastor_role"
+                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg 
+               focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 
+               dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 
+               dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                  required
+                  value={Data.pastor_role || ""}
+                  onChange={(e) =>
+                    setData({ ...Data, pastor_role: e.target.value })
+                  }
+                >
+                  <option value="">Select</option>
+                  <option value="Primary">Primary</option>
+                  <option value="Secondary">Secondary</option>
+                </select>
+              </div>
+              )}
 
               {Data && Data.familyhead_id !== undefined ? (
                 <>
@@ -508,7 +411,7 @@ function Edit() {
                   </div>
                 </>
               )}
-
+              
               <div className="w-full">
                 <label
                   htmlFor="mobile_number"
@@ -532,6 +435,38 @@ function Edit() {
                   value={Data.mobile_number}
                 />
               </div>
+              {Data.relationship_with_family_head !== "head" && (
+              <div className="w-full">
+                <label
+                  htmlFor="relationship_with_family_head"
+                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                >
+                  Relationship with Family Head
+                </label>
+                <select
+                  onChange={(e) =>
+                    setData({
+                      ...Data,
+                      relationship_with_family_head: e.target.value,
+                    })
+                  }
+                  value={Data.relationship_with_family_head}
+             
+                  name="relationship_with_family_head"
+                  id="relationship_with_family_head"
+                  
+                  required
+                  className="bg-gray-50 border border-gray-300 text-gray-800 text-sm rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full px-2.5 py-3 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-lavender--600 dark:focus:border-lavender--600"
+                >
+                  <option value="">Select</option>
+                  {["Wife", "Son", "Daughter"].map((item, index) => (
+                    <option value={item} key={index}>
+                      {item}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              )}
               <div className="w-full">
                 <label
                   htmlFor="gender"
@@ -583,6 +518,119 @@ function Edit() {
               </div>
               <div className="w-full">
                 <label
+                  htmlFor="age"
+                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                >
+                  Age
+                </label>
+                <input
+                  type="number"
+                  name="age"
+                  id="age"
+                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg 
+               focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 
+               dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 
+               dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                  placeholder=""
+                  readOnly
+                  value={Data.age || ""}
+                />
+              </div>
+              {Data.relationship_with_family_head === "Wife" && (
+                <div className="w-full">
+                  <label
+                    htmlFor="husband_name"
+                    className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                  >
+                    Husband Name
+                  </label>
+                  <input
+                    type="text"
+                    name="husband_name"
+                    id="husband_name"
+                    readOnly
+                    value={Data.husband_name}
+                    className="bg-gray-100 border border-gray-300 text-gray-800 rounded-lg 
+        block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 
+        dark:text-white"
+                  />
+                </div>
+              )}
+
+              {(Data.relationship_with_family_head === "Son" ||
+                Data.relationship_with_family_head === "Daughter") && (
+                  <div className="w-full">
+                    <label
+                      htmlFor="father_name"
+                      className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                    >
+                      Father Name
+                    </label>
+                    <input
+                      type="text"
+                      name="father_name"
+                      id="father_name"
+                      readOnly
+                      value={Data.father_name}
+                      className="bg-gray-100 border border-gray-300 text-gray-800 rounded-lg 
+        block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 
+        dark:text-white"
+                    />
+                  </div>
+                )}
+                <div className="w-full">
+                <label
+                  htmlFor="aadhar_number"
+                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                >
+                  Aadhar Number
+                </label>
+                <input
+                  type="text"
+                  name="aadhar_number"
+                  id="aadhar_number"
+                  value={Data.aadhar_number}
+                  onChange={(e) => {
+                    // Remove non-digits
+                    let value = e.target.value.replace(/\D/g, "");
+                    // Limit to 12 digits
+                    value = value.slice(0, 12);
+                    // Add space every 4 digits
+                    value = value.replace(/(\d{4})(?=\d)/g, "$1 ");
+                    setData({ ...Data, aadhar_number: value });
+                  }}
+                  maxLength="14" // 12 digits + 2 spaces
+                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                  placeholder="XXXX XXXX XXXX"
+                />
+              </div>
+              <div className="w-full">
+                <label
+                  htmlFor="joining_date"
+                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                >
+                 Joining Date
+                </label>
+                <input
+                  onChange={(e) =>
+                    setData({ ...Data, joined_date: e.target.value })
+                  }
+                  required
+                  readOnly
+                  value={
+                        Data.joined_date
+                          ? moment(new Date(Data.joined_date)).format("YYYY-MM-DD")
+                          : ""
+                      }
+                  type="date"
+                  name="joining_date"
+                  id="joining_date"
+                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                  placeholder=""
+                />
+              </div>
+              <div className="w-full">
+                <label
                   htmlFor="email"
                   className="block mb-3 font-semibold text-gray-800 dark:text-white"
                 >
@@ -599,67 +647,32 @@ function Edit() {
                   value={Data.email}
                 />
               </div>
-              <div className="w-full">
-                <label
-                  htmlFor="occupation"
-                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                >
-                  Occupation
-                </label>
-                <input
-                  type="text"
-                  name="occupation"
-                  id="occupation"
-                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                  placeholder=""
-                  required
-                  onChange={(e) =>
-                    setData({ ...Data, occupation: e.target.value })
-                  }
-                  value={Data.occupation}
-                />
-              </div>
-              <div className="w-full">
-                <label
-                  htmlFor="community"
-                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                >
-                  Community
-                </label>
-                <input
-                  type="text"
-                  name="community"
-                  id="community"
-                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                  placeholder=""
-                  required
-                  onChange={(e) =>
-                    setData({ ...Data, community: e.target.value })
-                  }
-                  value={Data.community}
-                />
-              </div>
-
-              <div className="w-full">
-                <label
-                  htmlFor="nationality"
-                  className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                >
-                  Nationality
-                </label>
-                <input
-                  type="nationality"
-                  name="nationality"
-                  id="nationality"
-                  className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                  placeholder=""
-                  required
-                  onChange={(e) =>
-                    setData({ ...Data, nationality: e.target.value })
-                  }
-                  value={Data.nationality}
-                />
-              </div>
+              {(Data.relationship_with_family_head === "head" ||
+                Data.relationship_with_family_head === "Wife") && (
+                  <div className="w-full">
+                    <label
+                      htmlFor="marriage_date"
+                      className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                    >
+                      Marriage Date
+                    </label>
+                    <input
+                      onChange={(e) =>
+                        setData({ ...Data, marriage_date: e.target.value })
+                      }
+                      value={
+                        Data.marriage_date
+                          ? moment(new Date(Data.marriage_date)).format("YYYY-MM-DD")
+                          : ""
+                      }
+                      type="date"
+                      name="marriage_date"
+                      id="marriage_date"
+                      className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                    />
+                  </div>
+                )}
+              
               {Data && Data.family_head !== undefined ? <div></div> : null}
               {Image === "" ? (
                 <div className="w-full">
@@ -706,393 +719,88 @@ function Edit() {
           </div>
 
           <div className="flex flex-col w-full p-5 mb-20 space-y-10 bg-white rounded-ss">
-            {SameAddress ? (
-              <div className="flex justify-between gap-10">
-                <div className="w-full space-y-10">
+            <div className="flex justify-between gap-10">
+              {/* Permanent Address */}
+              <div className="w-full space-y-10">
+                <h1 className="text-xl font-semibold text-lavender--600">
+                  Permanent Address
+                </h1>
+                <div className="w-full">
+                  <label
+                    htmlFor="permanent_address"
+                    className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                  >
+                    Address
+                  </label>
+                  <textarea
+                    name="permanent_address"
+                    id="permanent_address"
+                    rows="10"
+                    className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg 
+                     focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 
+                     dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 
+                     dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
+                    placeholder="Enter full permanent address"
+                    required
+                    value={Data.permanent_address || ""}
+                    onChange={(e) =>
+                      setData({ ...Data, permanent_address: e.target.value })
+                    }
+                  ></textarea>
+                </div>
+              </div>
+
+              {/* Present Address */}
+              <div className="w-full space-y-7">
+                <div className="flex justify-between items-center">
                   <h1 className="text-xl font-semibold text-lavender--600">
-                    Permanent Address
+                    Present Address
                   </h1>
+                  <div className="flex items-center mb-4">
+                    <input
+                      id="same-address"
+                      type="checkbox"
+                      checked={Checkbox}
+                      onChange={() => setCheckbox((prev) => !prev)}
+                      className="w-4 h-4 bg-gray-100 border-gray-300 rounded text-lavender--600 
+                       focus:ring-lavender--500 dark:focus:ring-lavender--600 
+                       dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                    />
+                    <label
+                      htmlFor="same-address"
+                      className="text-xs font-medium text-gray-900 ms-2 dark:text-gray-300"
+                    >
+                      Same as Permanent Address
+                    </label>
+                  </div>
+                </div>
+                <div className="w-full">
+                  <label
+                    htmlFor="present_address"
+                    className="block mb-3 font-semibold text-gray-800 dark:text-white"
+                  >
+                    Address
+                  </label>
+                  <textarea
+                    name="present_address"
+                    id="present_address"
+                    rows="10"
+                    className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg 
+                     focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 
+                     dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 
+                     dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500 
+                     disabled:bg-slate-100 disabled:cursor-not-allowed"
+                    placeholder="Enter full present address"
+                    required
+                    disabled={Checkbox}
+                    value={Checkbox ? Data.permanent_address : Data.present_address || ""}
+                    onChange={(e) =>
+                      setData({ ...Data, present_address: e.target.value })
+                    }
+                  ></textarea>
                 </div>
               </div>
-            ) : (
-              <div className="flex justify-between gap-10">
-                <div className="w-full space-y-10">
-                  <div className="flex justify-between">
-                    <h1 className="text-xl font-semibold text-lavender--600">
-                      Permanent Address
-                    </h1>
-                  </div>
-                  <div className="grid w-full gap-4 sm:grid-cols-1 sm:gap-6">
-                    <div className="w-full">
-                      <label
-                        htmlFor="address"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        Address
-                      </label>
-                      <input
-                        type="text"
-                        name="address"
-                        id="address"
-                        className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="House No/Name"
-                        required
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            permanent_address: {
-                              ...Data.permanent_address,
-                              address: e.target.value,
-                            },
-                          })
-                        }
-                        value={Data.permanent_address.address}
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="city"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        City
-                      </label>
-                      <input
-                        type="text"
-                        name="city"
-                        id="city"
-                        className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="city"
-                        required
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            permanent_address: {
-                              ...Data.permanent_address,
-                              city: e.target.value,
-                            },
-                          })
-                        }
-                        value={Data.permanent_address.city}
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="district"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        District
-                      </label>
-                      <input
-                        type="text"
-                        name="district"
-                        id="district"
-                        className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="district"
-                        required
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            permanent_address: {
-                              ...Data.permanent_address,
-                              district: e.target.value,
-                            },
-                          })
-                        }
-                        value={Data.permanent_address.district}
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="state"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        State
-                      </label>
-                      <input
-                        type="text"
-                        name="state"
-                        id="state"
-                        className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="state"
-                        required
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            permanent_address: {
-                              ...Data.permanent_address,
-                              state: e.target.value,
-                            },
-                          })
-                        }
-                        value={Data.permanent_address.state}
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="country"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        Country
-                      </label>
-                      <input
-                        type="text"
-                        name="country"
-                        id="country"
-                        className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="country"
-                        required
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            permanent_address: {
-                              ...Data.permanent_address,
-                              country: e.target.value,
-                            },
-                          })
-                        }
-                        value={Data.permanent_address.country}
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="zip_code"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        Zip Code
-                      </label>
-                      <input
-                        type="text"
-                        name="zip_code"
-                        id="zip_code"
-                        className="bg-gray-50 border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="Zip Code"
-                        required
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            permanent_address: {
-                              ...Data.permanent_address,
-                              zip_code: e.target.value,
-                            },
-                          })
-                        }
-                        value={Data.permanent_address.zip_code}
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="w-full space-y-10">
-                  <div className="flex justify-between">
-                    <h1 className="text-xl font-semibold text-lavender--600">
-                      Present Address
-                    </h1>
-                    <div className="flex items-center mb-4">
-                      <input
-                        id="default-checkbox"
-                        onClick={() => setCheckbox((prev) => !prev)}
-                        type="checkbox"
-                        value={Checkbox}
-                        className="w-4 h-4 bg-gray-100 border-gray-300 rounded text-lavender--600 focus:ring-lavender--500 dark:focus:ring-lavender--600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
-                      />
-                      <label
-                        htmlFor="default-checkbox"
-                        className="text-xs font-medium text-gray-900 ms-2 dark:text-gray-300"
-                      >
-                        Same as Permanent Address
-                      </label>
-                    </div>
-                  </div>
-                  <div className="grid w-full gap-4 sm:grid-cols-1 sm:gap-6">
-                    <div className="w-full">
-                      <label
-                        htmlFor="address"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        Address
-                      </label>
-                      <input
-                        type="text"
-                        name="address"
-                        id="address"
-                        className="bg-gray-50 disabled:bg-slate-100 disabled:cursor-not-allowed border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="House No/Name"
-                        required
-                        disabled={Checkbox}
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            present_address: {
-                              ...Data.present_address,
-                              address: e.target.value,
-                            },
-                          })
-                        }
-                        value={
-                          Checkbox
-                            ? Data.permanent_address.address
-                            : Data.present_address.address
-                        }
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="city"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        City
-                      </label>
-                      <input
-                        type="text"
-                        name="city"
-                        id="city"
-                        className="bg-gray-50 disabled:bg-slate-100 disabled:cursor-not-allowed border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="city"
-                        required
-                        disabled={Checkbox}
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            present_address: {
-                              ...Data.present_address,
-                              city: e.target.value,
-                            },
-                          })
-                        }
-                        value={
-                          Checkbox
-                            ? Data.permanent_address.city
-                            : Data.present_address.city
-                        }
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="district"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        District
-                      </label>
-                      <input
-                        type="text"
-                        name="district"
-                        id="district"
-                        className="bg-gray-50 disabled:bg-slate-100 disabled:cursor-not-allowed border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="district"
-                        required
-                        disabled={Checkbox}
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            present_address: {
-                              ...Data.present_address,
-                              district: e.target.value,
-                            },
-                          })
-                        }
-                        value={
-                          Checkbox
-                            ? Data.permanent_address.district
-                            : Data.present_address.district
-                        }
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="state"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        State
-                      </label>
-                      <input
-                        type="text"
-                        name="state"
-                        id="state"
-                        className="bg-gray-50 disabled:bg-slate-100 disabled:cursor-not-allowed border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="state"
-                        required
-                        disabled={Checkbox}
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            present_address: {
-                              ...Data.present_address,
-                              state: e.target.value,
-                            },
-                          })
-                        }
-                        value={
-                          Checkbox
-                            ? Data.permanent_address.state
-                            : Data.present_address.state
-                        }
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="country"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        Country
-                      </label>
-                      <input
-                        type="text"
-                        name="country"
-                        id="country"
-                        className="bg-gray-50 disabled:bg-slate-100 disabled:cursor-not-allowed border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="country"
-                        required
-                        disabled={Checkbox}
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            present_address: {
-                              ...Data.present_address,
-                              country: e.target.value,
-                            },
-                          })
-                        }
-                        value={
-                          Checkbox
-                            ? Data.permanent_address.country
-                            : Data.present_address.country
-                        }
-                      />
-                    </div>
-                    <div className="w-full">
-                      <label
-                        htmlFor="zip_code"
-                        className="block mb-3 font-semibold text-gray-800 dark:text-white"
-                      >
-                        Zip Code
-                      </label>
-                      <input
-                        type="text"
-                        name="zip_code"
-                        id="zip_code"
-                        className="bg-gray-50 disabled:bg-slate-100 disabled:cursor-not-allowed border border-gray-300 text-gray-800 rounded-lg focus:ring-lavender--600 focus:border-lavender--600 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-slate-500 dark:focus:border-slate-500"
-                        placeholder="Zip Code"
-                        required
-                        disabled={Checkbox}
-                        onChange={(e) =>
-                          setData({
-                            ...Data,
-                            present_address: {
-                              ...Data.present_address,
-                              zip_code: e.target.value,
-                            },
-                          })
-                        }
-                        value={
-                          Checkbox
-                            ? Data.permanent_address.zip_code
-                            : Data.present_address.zip_code
-                        }
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
 
           <div className="flex flex-col w-full p-5 pb-10 space-y-10 bg-white rounded-ss">

@@ -417,7 +417,7 @@ function List() {
         </div>
       )}
 
-      <div className="flex flex-col w-full p-5 mt-5 space-y-10 bg-white rounded-t-lg">
+      <div className="flex flex-col w-full p-4 mt-5 space-y-10 bg-white rounded-t-lg">
         <div className="flex flex-wrap items-center justify-between space-y-5">
           <div className="inline-flex space-x-3">
             <h1 className="text-lg font-semibold text-lavender--600">

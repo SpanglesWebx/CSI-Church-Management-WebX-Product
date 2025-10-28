@@ -6,7 +6,7 @@ const Modal = ({ isOpen, onClose, title, children }) => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 ">
-      <div className="relative w-full max-w-3xl p-4 bg-white rounded-lg shadow dark:bg-gray-700">
+      <div className="relative w-full max-w-4xl p-4 bg-white rounded-lg shadow dark:bg-gray-700">
         {/* Modal header */} 
         <div className="flex items-center justify-between px-4  rounded-t dark:border-gray-600">
          <span className="text-lavender--600 font-semibold">{title}</span> 
